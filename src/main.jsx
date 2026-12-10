@@ -6,6 +6,8 @@ import {
 } from 'lucide-react'
 import { calculateTab, emptySection, emptyTab, fields, inputLimit, materials, money, sections, summaryText, validInput } from './calculator.js'
 import { read, restoreCalculators, save, storageKey } from './storage.js'
+import { createReportPdf, reportFilename } from './report-pdf.js'
+import reportFont from './assets/NotoSans-Regular.ttf?inline'
 import './styles.css'
 
 const standalone = window.matchMedia('(display-mode: standalone)')
@@ -256,7 +258,6 @@ function App() {
   const [dark, setDark] = useState(() => read('stitch-dark') ?? window.matchMedia('(prefers-color-scheme: dark)').matches)
   const [confirm, setConfirm] = useState(false)
   const [feedback, setFeedback] = useState('')
-  const [downloading, setDownloading] = useState(false)
   const tab = calculators[active]
   const totals = calculateTab(tab)
 
@@ -276,16 +277,14 @@ function App() {
     setCalculators(previous => ({ ...previous, [active]: update(previous[active]) }))
   }
 
-  async function downloadPdf() {
-    setDownloading(true)
+  function downloadPdf() {
     try {
-      const { downloadReportPdf } = await import('./report-pdf.js')
-      await downloadReportPdf(active, tab, totals)
+      const font = reportFont.slice(reportFont.indexOf(',') + 1)
+      createReportPdf(active, tab, totals, font).save(reportFilename(active, tab))
       setFeedback('PDF downloaded')
-    } catch {
-      setFeedback('Could not download the PDF')
-    } finally {
-      setDownloading(false)
+    } catch (error) {
+      console.error('PDF download failed', error)
+      setFeedback('Could not download the PDF. Use Print to save a PDF.')
     }
   }
 
@@ -321,7 +320,7 @@ function App() {
           <div className="actions">
             <button onClick={copy}><Clipboard size={16} /> <span>Copy summary</span></button>
             <button onClick={() => window.print()}><Printer size={16} /> <span>Print</span></button>
-            <button onClick={downloadPdf} disabled={downloading}><ArrowDownToLine size={16} /> <span>{downloading ? 'Preparing PDF…' : 'Download PDF'}</span></button>
+            <button onClick={downloadPdf}><ArrowDownToLine size={16} /> <span>Download PDF</span></button>
             <button className="reset-all" onClick={() => setConfirm(true)}><RotateCcw size={16} /> <span>Reset all</span></button>
           </div>
         </div>

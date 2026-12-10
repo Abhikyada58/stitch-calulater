@@ -9,7 +9,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      workbox: { globPatterns: ['**/*.{html,js,css,png,ttf,webmanifest}'] },
+      workbox: { globPatterns: ['**/*.{html,js,css,png,webmanifest}'] },
       manifest: {
         id: '/',
         name: 'Stitch Cost Calculator',

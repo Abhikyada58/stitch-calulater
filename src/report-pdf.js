@@ -102,18 +102,22 @@ export function createReportPdf(name, tab, totals, font) {
   return pdf
 }
 
-export async function downloadReportPdf(name, tab, totals) {
-  const response = await fetch('/fonts/NotoSans-Regular.ttf')
-  if (!response.ok) throw new Error('Report font could not be loaded')
-  const blob = await response.blob()
-  const fontUrl = await new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => resolve(reader.result)
-    reader.onerror = () => reject(reader.error)
-    reader.readAsDataURL(blob)
-  })
-  const design = tab.designNumber.trim().replace(/[^a-z0-9_-]+/gi, '-').slice(0, 50)
-  const filename = `${name}${design ? `-${design}` : ''}-stitch-cost.pdf`
-  createReportPdf(name, tab, totals, fontUrl.split(',')[1]).save(filename)
+export function reportFilename(name, { designName, designNumber }) {
+  function filenamePart(value, limit) {
+    const part = Array.from(value.trim().replace(/[<>:"/\\|?*\u0000-\u001f\u007f]/g, '-'))
+      .slice(0, limit).join('').replace(/^[.\s]+|[.\s]+$/g, '')
+    return /[^-]/.test(part) ? part : ''
+  }
+
+  const label = filenamePart(designName, 40)
+  const number = filenamePart(designNumber, 15)
+  const filename = label || number
+    ? [label, number && 'design number ' + number, name.toLowerCase()].filter(Boolean).join(' ')
+    : name + '-stitch-cost'
+  const safeName = /^(CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³])(?:\.|$)/i.test(filename)
+    ? '_' + filename
+    : filename
+  return safeName + '.pdf'
 }
+
 

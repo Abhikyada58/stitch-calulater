@@ -39,7 +39,7 @@ Import the repository into Netlify. Set the build command to `npm run build` and
 
 ## Calculations and files
 
-To export a PDF, select SADI or SUAT and click **Download PDF**. The app downloads a one-page A4 report with all sections and the grand total summary for the selected tab. **Print** opens the browser print dialog.
+To export a PDF, select SADI or SUAT and click **Download PDF**. The app downloads a one-page A4 report with all sections and the grand total summary for the selected tab. The filename includes the available design details and tab, for example `om design number 89 suat.pdf`. **Print** opens the browser print dialog.
 
 The Stitch row multiplies stitch count, head count and the price per 1,000 stitches, then divides by 1,000. The 2mm-Bits, 4mm-Pips and 3mm-Pals rows multiply stitch count, head count and unit price. The calculator sums the four row totals, adds the section margin, then applies the overall margin to the sum of the resulting section amounts. Display rounding is to two decimal places in Indian Rupees. Inputs accept up to 24 characters of non-negative decimal notation. Empty inputs and margins calculate as zero.
 
